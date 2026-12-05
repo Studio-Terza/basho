@@ -63,9 +63,13 @@ impl Shore {
     }
 
     fn open_sea(local: &[Vec<WorldPoint>], cuts: &[Cut]) -> Option<Vec<WorldPoint>> {
-        (cuts.iter().any(|cut| cut.ring(RingKind::Island).is_some())
-            || Nearest::sea_at(CellSquare::middle(), local))
-        .then(CellSquare::whole)
+        if cuts.iter().any(|cut| cut.ring(RingKind::Island).is_some()) {
+            Some(CellSquare::whole())
+        } else if cuts.iter().any(|cut| cut.ring(RingKind::Water).is_some()) {
+            None
+        } else {
+            Nearest::sea_at(CellSquare::middle(), local).then(CellSquare::whole)
+        }
     }
 
     fn polygon_around(

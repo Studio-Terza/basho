@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 use crate::WorldPoint;
 use tiles::GridAxis;
 
@@ -37,12 +39,10 @@ impl Margin {
                 ]
             })
             .try_fold([0.0, 1.0], |[from, to], [rate, room]| {
-                if rate == 0.0 {
-                    (room >= 0.0).then_some([from, to])
-                } else if rate < 0.0 {
-                    Some([f64::max(from, room / rate), to])
-                } else {
-                    Some([from, f64::min(to, room / rate)])
+                match rate.partial_cmp(&0.0) {
+                    Some(Ordering::Less) => Some([f64::max(from, room / rate), to]),
+                    Some(Ordering::Greater) => Some([from, f64::min(to, room / rate)]),
+                    _ => (room >= 0.0).then_some([from, to]),
                 }
             })
     }

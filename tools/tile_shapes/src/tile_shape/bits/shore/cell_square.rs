@@ -22,7 +22,6 @@ impl CellSquare {
     pub const SIDE: f64 = WorldPoint::EXTENT;
     const AROUND: f64 = 4.0 * Self::SIDE;
     const HALF: f64 = Self::SIDE / 2.0;
-    const ON_EDGE: f64 = 1e-6 * Self::SIDE;
     const CORNERS: [WorldPoint; 4] = [
         WorldPoint::new(0.0, 0.0),
         WorldPoint::new(Self::SIDE, 0.0),
@@ -77,12 +76,12 @@ impl CellSquare {
     #[must_use]
     pub fn place_of(point: WorldPoint) -> Place {
         let gaps = Self::gaps(point);
-        if gaps.iter().any(|gap| *gap < -Self::ON_EDGE) {
+        if gaps.iter().any(|gap| *gap < 0.0) {
             Place::Outside
-        } else if gaps.iter().any(|gap| *gap <= Self::ON_EDGE) {
-            Place::Edge
-        } else {
+        } else if gaps.iter().all(|gap| *gap > 0.0) {
             Place::Inside
+        } else {
+            Place::Edge
         }
     }
 

@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 use crate::WorldPoint;
 
 use super::cell_square::CellSquare;
@@ -52,33 +54,22 @@ impl Nearest {
                 .zip(points.get(start + 1))
                 .is_some_and(|(from, to)| (*to - *from).cross(point - *from) > 0.0)
         };
-        match self.vertex().filter(|at| *at > 0 && *at + 1 < points.len()) {
-            None => right_of(self.step),
-            Some(at) => {
-                if Self::turn(points, at) > 0.0 {
-                    right_of(at - 1) && right_of(at)
-                } else {
-                    right_of(at - 1) || right_of(at)
-                }
-            }
-        }
-    }
-
-    fn vertex(self) -> Option<usize> {
+        let next = self.step + 1;
         if self.share >= 1.0 {
-            Some(self.step + 1)
-        } else if self.share <= 0.0 {
-            Some(self.step)
+            match Self::turn(points, self.step).partial_cmp(&0.0) {
+                Some(Ordering::Greater) => right_of(self.step) && right_of(next),
+                _ => right_of(self.step) || right_of(next),
+            }
         } else {
-            None
+            right_of(self.step)
         }
     }
 
-    fn turn(points: &[WorldPoint], at: usize) -> f64 {
+    fn turn(points: &[WorldPoint], step: usize) -> f64 {
         points
-            .get(at - 1)
-            .zip(points.get(at))
-            .zip(points.get(at + 1))
+            .get(step)
+            .zip(points.get(step + 1))
+            .zip(points.get(step + 2))
             .map_or(0.0, |((from, middle), to)| {
                 (*middle - *from).cross(*to - *middle)
             })

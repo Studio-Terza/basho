@@ -1,4 +1,5 @@
 use guide::geo::Coordinate;
+use std::cmp::Ordering;
 use std::f64::consts::PI;
 use std::ops::{Add, Sub};
 
@@ -98,13 +99,10 @@ impl WorldPoint {
     #[must_use]
     pub(crate) fn share_along(self, start: WorldPoint, finish: WorldPoint) -> f64 {
         let along = finish - start;
-        let length = along.squared_length();
         let offset = self - start;
-        if length > 0.0 {
-            ((offset.across * along.across + offset.down * along.down) / length).clamp(0.0, 1.0)
-        } else {
-            0.0
-        }
+        ((offset.across * along.across + offset.down * along.down)
+            / along.squared_length().max(f64::MIN_POSITIVE))
+        .clamp(0.0, 1.0)
     }
 
     #[must_use]
@@ -113,10 +111,11 @@ impl WorldPoint {
             .zip(ring.iter().skip(1))
             .filter(|(start, finish)| {
                 (start.down > self.down) != (finish.down > self.down)
-                    && self.across
-                        < start.across
+                    && self.across.partial_cmp(
+                        &(start.across
                             + (self.down - start.down) / (finish.down - start.down)
-                                * (finish.across - start.across)
+                                * (finish.across - start.across)),
+                    ) == Some(Ordering::Less)
             })
             .count()
             % 2

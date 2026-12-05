@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 use crate::WorldPoint;
 
 use super::super::line_runs::{LineRuns, Margin};
@@ -86,10 +88,9 @@ impl Cut {
             .zip(ring.iter().skip(1))
             .map(|(start, finish)| start.cross(*finish))
             .sum();
-        if doubled > 0.0 {
-            RingKind::Water
-        } else {
-            RingKind::Island
+        match doubled.partial_cmp(&0.0) {
+            Some(Ordering::Greater) => RingKind::Water,
+            _ => RingKind::Island,
         }
     }
 
