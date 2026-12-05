@@ -1,5 +1,4 @@
 use guide::geo::Coordinate;
-use std::cmp::Ordering;
 use std::f64::consts::PI;
 use std::ops::{Add, Sub};
 
@@ -111,11 +110,11 @@ impl WorldPoint {
             .zip(ring.iter().skip(1))
             .filter(|(start, finish)| {
                 (start.down > self.down) != (finish.down > self.down)
-                    && self.across.partial_cmp(
-                        &(start.across
-                            + (self.down - start.down) / (finish.down - start.down)
-                                * (finish.across - start.across)),
-                    ) == Some(Ordering::Less)
+                    && (start.across
+                        + (self.down - start.down) / (finish.down - start.down)
+                            * (finish.across - start.across)
+                        - self.across)
+                        .is_sign_positive()
             })
             .count()
             % 2

@@ -101,6 +101,12 @@ fn a_coast_bending_through_the_cell_takes_in_the_corners_on_its_sea_side() {
     assert_eq!(cell.shares(&bent), [["0.7500"]]);
     let back = [cell.path(&[[1.5, 0.5], [0.5, 0.5], [0.5, -0.5]])];
     assert_eq!(cell.shares(&back), [["0.2500"]]);
+    let island_level_with_the_bend =
+        cell.path(&[[0.25, 0.5], [0.23, 0.5], [0.24, 0.55], [0.25, 0.5]]);
+    assert_eq!(
+        cell.shares(&[bent[0].clone(), island_level_with_the_bend]),
+        [["0.7500", "0.0005"]]
+    );
 }
 
 #[test]
@@ -124,10 +130,12 @@ fn a_coast_that_ends_on_the_cell_edge_is_cut_there() {
 #[test]
 fn a_coast_that_ends_inside_the_cell_leaves_it_unfilled() {
     let cell = Cell::near_matsushima();
-    assert_eq!(
-        cell.shares(&[cell.path(&[[-0.5, 0.5], [0.5, 0.5]])]),
-        Vec::<Vec<String>>::new()
-    );
+    let none = Vec::<Vec<String>>::new();
+    assert_eq!(cell.shares(&[cell.path(&[[1.5, 0.6], [0.5, 0.6]])]), none);
+    let winding_in = cell.path(&[[-0.5, 0.2], [0.2, 0.3], [0.4, 0.2], [0.6, 0.3]]);
+    assert_eq!(cell.shares(&[winding_in]), none);
+    let wholly_in = cell.path(&[[0.2, 0.2], [0.4, 0.3], [0.6, 0.3], [0.8, 0.2]]);
+    assert_eq!(cell.shares(&[wholly_in]), none);
 }
 
 #[test]

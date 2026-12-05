@@ -121,7 +121,7 @@ impl CellSquare {
         let gone = |corner: &WorldPoint| Self::clockwise(from, Self::around(*corner));
         let mut passed: Vec<WorldPoint> = Self::CORNERS
             .into_iter()
-            .filter(|corner| (0.0..reach).contains(&gone(corner)) && gone(corner) > 0.0)
+            .filter(|corner| (0.0..reach).contains(&gone(corner)))
             .collect();
         passed.sort_by(|left, right| gone(left).total_cmp(&gone(right)));
         passed

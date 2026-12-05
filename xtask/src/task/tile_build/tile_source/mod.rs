@@ -1,13 +1,11 @@
 mod ports;
 
-use std::env;
 use std::ffi::OsStr;
 use std::fmt;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use guide::words::Spelling;
 use tile_shapes::Corridor;
 
 use crate::task::failure::Failure;
@@ -36,8 +34,6 @@ pub struct TileSource {
 
 impl TileSource {
     const CACHE: &str = "target/tile-build";
-    const FIRST_SOURCE_INDEX: usize = 2;
-    const TRIP_EXTENSION: &str = "toml";
     const FILTERS: [&str; 16] = [
         "w/highway",
         "w/railway",
@@ -57,31 +53,12 @@ impl TileSource {
         "r/waterway=riverbank",
     ];
 
-    pub fn locate(workspace: &Workspace) -> Result<TileSource, Failure> {
-        let regions: Vec<PathBuf> = Self::arguments()
-            .filter(|path| path.extension() != Some(OsStr::new(Self::TRIP_EXTENSION)))
-            .collect();
-        if regions.is_empty() {
-            Err(Failure::Usage(Spelling::new(
-                "usage: cargo xtask tile-build [trip.toml] <file.osm.pbf> ...".to_owned(),
-            )))
-        } else {
-            Ok(TileSource {
-                regions,
-                cache: workspace.root().join(Self::CACHE),
-            })
-        }
-    }
-
     #[must_use]
-    pub fn trip_named() -> Option<PathBuf> {
-        Self::arguments().find(|path| path.extension() == Some(OsStr::new(Self::TRIP_EXTENSION)))
-    }
-
-    fn arguments() -> impl Iterator<Item = PathBuf> {
-        env::args()
-            .skip(Self::FIRST_SOURCE_INDEX)
-            .map(PathBuf::from)
+    pub fn locate(workspace: &Workspace, regions: &[PathBuf]) -> TileSource {
+        TileSource {
+            regions: regions.to_vec(),
+            cache: workspace.root().join(Self::CACHE),
+        }
     }
 
     pub fn features(&self, corridor: &Corridor) -> Result<PathBuf, Failure> {
