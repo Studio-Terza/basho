@@ -1,0 +1,2 @@
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[-78.01,38.0],[-77.98,38.0]]},"properties":{"natural":"coastline"}}
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[-78.0,37.99],[-77.99,38.01]]},"properties":{"highway":"residential"}}

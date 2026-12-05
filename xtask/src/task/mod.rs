@@ -11,10 +11,10 @@ pub mod mutants;
 mod ports;
 mod print;
 mod problem_count;
-mod tile_build;
+pub mod tile_build;
 mod trip_check;
 pub mod trip_text;
-mod workspace;
+pub mod workspace;
 
 pub use command::Command;
 
@@ -93,7 +93,7 @@ impl Task {
                 Ok(StyleMotion::report(&StyleSheet::read(workspace.root())?).verdict()?)
             }
             Task::Testflight => Ok(Testflight::run(workspace.root())?),
-            Task::TileBuild => TileBuild::write_archive(&workspace),
+            Task::TileBuild => TileBuild::write_archive(&workspace, flags),
             Task::TripCheck => TripCheck::print_problems(&workspace),
             Task::UiNumbers => {
                 Ok(UiNumbers::report(&SourceTree::files_under(workspace.root())?).verdict()?)

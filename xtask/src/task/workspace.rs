@@ -5,6 +5,7 @@ pub struct Workspace {
 }
 
 impl Workspace {
+    #[must_use]
     pub fn locate() -> Workspace {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
@@ -13,6 +14,7 @@ impl Workspace {
         Workspace { root }
     }
 
+    #[must_use]
     pub fn root(&self) -> &Path {
         &self.root
     }

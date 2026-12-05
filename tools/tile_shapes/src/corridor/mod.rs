@@ -52,6 +52,11 @@ impl Corridor {
     }
 
     #[must_use]
+    pub fn cells(&self) -> Vec<TileId> {
+        self.cells.iter().copied().collect()
+    }
+
+    #[must_use]
     pub fn outline(&self) -> CorridorOutline {
         CorridorOutline(
             self.cells

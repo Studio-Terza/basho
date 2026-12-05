@@ -1,13 +1,11 @@
 mod ports;
 
-use std::env;
 use std::ffi::OsStr;
 use std::fmt;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use guide::words::Spelling;
 use tile_shapes::Corridor;
 
 use crate::task::failure::Failure;
@@ -36,7 +34,6 @@ pub struct TileSource {
 
 impl TileSource {
     const CACHE: &str = "target/tile-build";
-    const FIRST_SOURCE_INDEX: usize = 2;
     const FILTERS: [&str; 16] = [
         "w/highway",
         "w/railway",
@@ -56,20 +53,11 @@ impl TileSource {
         "r/waterway=riverbank",
     ];
 
-    pub fn locate(workspace: &Workspace) -> Result<TileSource, Failure> {
-        let regions: Vec<PathBuf> = env::args()
-            .skip(Self::FIRST_SOURCE_INDEX)
-            .map(PathBuf::from)
-            .collect();
-        if regions.is_empty() {
-            Err(Failure::Usage(Spelling::new(
-                "usage: cargo xtask tile-build <file.osm.pbf> ...".to_owned(),
-            )))
-        } else {
-            Ok(TileSource {
-                regions,
-                cache: workspace.root().join(Self::CACHE),
-            })
+    #[must_use]
+    pub fn locate(workspace: &Workspace, regions: &[PathBuf]) -> TileSource {
+        TileSource {
+            regions: regions.to_vec(),
+            cache: workspace.root().join(Self::CACHE),
         }
     }
 
