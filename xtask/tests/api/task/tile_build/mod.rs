@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use guide::Trip;
 use tile_draft::Pyramid;
 use tile_shapes::Corridor;
+use xtask::Command;
 use xtask::task::flag::Flag;
 use xtask::task::tile_build::{TileArguments, TileBuild};
 use xtask::task::workspace::Workspace;
@@ -42,6 +43,8 @@ fn a_trip_file_among_the_map_files_names_the_trip() {
 fn a_tile_build_with_no_map_file_fails_before_reading_anything() {
     assert!(TileArguments::from_flags(Words::flags(&["trip.toml"])).is_err());
     assert!(TileBuild::write_archive(&Workspace::locate(), Words::flags(&["trip.toml"])).is_err());
+    let command: Command = "tile-build".parse().expect("tile-build is a command");
+    assert!(command.run(Words::flags(&["trip.toml"])).is_err());
 }
 
 #[test]
