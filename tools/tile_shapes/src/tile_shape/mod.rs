@@ -1,3 +1,3 @@
 mod bits;
 
-pub use bits::TileShape;
+pub use bits::{Shore, TileShape};

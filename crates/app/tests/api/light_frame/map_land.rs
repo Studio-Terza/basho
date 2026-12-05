@@ -5,6 +5,7 @@ use super::shade::{Brightness, Contrast, Shade};
 const STYLE: &str = include_str!("../../../assets/map_style.json");
 const MID_LIGHT: (Brightness, Brightness) = (Brightness::new(0.40), Brightness::new(0.65));
 const WATER_APART: Contrast = Contrast::new(1.35);
+const WATER: [&str; 2] = ["water", "sea"];
 const LINE_APART: Contrast = Contrast::new(4.5);
 const LAND: [&str; 5] = [
     "ground",
@@ -75,16 +76,20 @@ fn map_land_is_mid_light_grey() {
 }
 
 #[test]
-fn water_stays_apart_from_every_land_shade_in_greyscale() {
+fn water_and_sea_stay_apart_from_every_land_shade_in_greyscale() {
     let style = Style::read();
-    let water = style.shade("water", "fill-color");
-    let close: Vec<&str> = style
-        .land()
+    let close: Vec<String> = WATER
         .into_iter()
-        .filter(|land| water.contrast_with(land.shade) < WATER_APART)
-        .map(|land| land.id)
+        .flat_map(|id| {
+            let water = style.shade(id, "fill-color");
+            style
+                .land()
+                .into_iter()
+                .filter(move |land| water.contrast_with(land.shade) < WATER_APART)
+                .map(move |land| format!("{id} on {}", land.id))
+        })
         .collect();
-    assert_eq!(close, Vec::<&str>::new());
+    assert_eq!(close, Vec::<String>::new());
 }
 
 #[test]

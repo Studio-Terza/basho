@@ -6,11 +6,13 @@ use tiles::TileId;
 
 mod clip_side;
 mod line_runs;
+mod shore;
 mod thinning;
 
 use crate::{GridPoint, PathKind, ShapeCut, WorldPoint};
 use clip_side::ClipSide;
 use line_runs::LineRuns;
+pub use shore::Shore;
 use thinning::Thinning;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +54,14 @@ impl TileShape {
             .collect();
         (zoom == Zoom::MOST || WorldPoint::reach_of(drawn.first()?) >= Self::LEAST_AREA_REACH)
             .then_some(drawn)
+    }
+
+    #[must_use]
+    pub fn line(&self) -> Option<&[WorldPoint]> {
+        match self {
+            TileShape::Line(line) => Some(line),
+            TileShape::Spot(_) | TileShape::Area(_) => None,
+        }
     }
 
     #[must_use]

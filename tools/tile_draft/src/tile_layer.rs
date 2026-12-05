@@ -3,6 +3,7 @@
 pub enum TileLayer {
     Land,
     Water,
+    Sea,
     WaterLine,
     Coast,
     Building,

@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 
 use guide::Trip;
 use osm_items::OsmLine;
-use tile_draft::Pyramid;
-use tile_shapes::Corridor;
+use tile_draft::{Pyramid, TileItem};
+use tile_shapes::{Corridor, Shore, WorldPoint};
 
 use crate::task::failure::Failure;
 use crate::task::trip_text::TripText;
@@ -21,15 +21,20 @@ impl TileBuild {
     const ARCHIVE: &str = "crates/app/assets/basho.tiles";
 
     pub fn write_archive(workspace: &Workspace) -> Result<(), Failure> {
-        let path = TripText::path_in(workspace);
+        let path = TileSource::trip_named().unwrap_or_else(|| TripText::path_in(workspace));
         let text = fs::read_to_string(&path).map_err(|error| Failure::Io {
             site: Site::from(path.as_path()),
             error,
         })?;
         let corridor = Corridor::of_trip(&text.parse::<Trip>()?);
         let features = TileSource::locate(workspace)?.features(&corridor)?;
+        let cells = corridor.cells();
         let mut pyramid = Pyramid::new(corridor);
-        Self::taken_into(&features, &mut pyramid)?;
+        let shore = Shore::stitched(&Self::taken_into(&features, &mut pyramid)?);
+        cells
+            .iter()
+            .filter_map(|cell| shore.sea_in(*cell))
+            .for_each(|sea| pyramid.take(&TileItem::sea(sea)));
         let archive: PathBuf = workspace.root().join(Self::ARCHIVE);
         let failed = |error| Failure::Io {
             site: Site::from(archive.as_path()),
@@ -39,20 +44,20 @@ impl TileBuild {
         fs::write(&archive, written.bytes()).map_err(failed)
     }
 
-    fn taken_into(features: &Path, pyramid: &mut Pyramid) -> Result<(), Failure> {
+    fn taken_into(features: &Path, pyramid: &mut Pyramid) -> Result<Vec<Vec<WorldPoint>>, Failure> {
         let failed = |error| Failure::Io {
             site: Site::from(features),
             error,
         };
         BufReader::new(File::open(features).map_err(failed)?)
             .lines()
-            .try_for_each(|line| {
+            .try_fold(Vec::new(), |mut coasts, line| {
                 let parsed: OsmLine = line.map_err(failed)?.parse().map_err(Failure::MapData)?;
-                parsed
-                    .tile_item()
-                    .iter()
-                    .for_each(|item| pyramid.take(item));
-                Ok(())
+                parsed.tile_item().iter().for_each(|item| {
+                    coasts.extend(item.coast().map(<[WorldPoint]>::to_vec));
+                    pyramid.take(item);
+                });
+                Ok(coasts)
             })
     }
 }

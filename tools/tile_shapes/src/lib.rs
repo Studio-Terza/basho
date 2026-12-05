@@ -9,5 +9,5 @@ pub use corridor::Corridor;
 pub use grid_point::GridPoint;
 pub use lon_lat::LonLat;
 pub use shape_cut::{PathKind, ShapeCut};
-pub use tile_shape::TileShape;
+pub use tile_shape::{Shore, TileShape};
 pub use world_point::WorldPoint;

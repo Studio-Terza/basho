@@ -18,6 +18,7 @@
     { "id": "land-farm", "type": "fill", "source": "base", "source-layer": "land", "filter": ["==", ["get", "class"], "farm"], "paint": { "fill-color": "#cfcfcf" } },
     { "id": "land-forest", "metadata": { "key": "forest" }, "type": "fill", "source": "base", "source-layer": "land", "filter": ["==", ["get", "class"], "forest"], "paint": { "fill-color": "#b2b2b2" } },
     { "id": "land-green", "type": "fill", "source": "base", "source-layer": "land", "filter": ["==", ["get", "class"], "green"], "paint": { "fill-color": "#bababa" } },
+    { "id": "sea", "metadata": { "key": "water" }, "type": "fill", "source": "base", "source-layer": "sea", "paint": { "fill-color": "#f3f3f3", "fill-antialias": false } },
     { "id": "water", "metadata": { "key": "water" }, "type": "fill", "source": "base", "source-layer": "water", "paint": { "fill-color": "#f3f3f3", "fill-outline-color": "#7a7a7a" } },
     { "id": "water-line", "metadata": { "key": "water" }, "type": "line", "source": "base", "source-layer": "water_line", "paint": { "line-color": "#8c8c8c", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 15, 1.6] } },
     { "id": "coast", "metadata": { "key": "water" }, "type": "line", "source": "base", "source-layer": "coast", "paint": { "line-color": "#5a5a5a", "line-width": 1.3 } },

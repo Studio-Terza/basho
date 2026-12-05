@@ -22,6 +22,11 @@ impl WorldPoint {
     };
 
     #[must_use]
+    pub(crate) const fn new(across: f64, down: f64) -> WorldPoint {
+        WorldPoint { across, down }
+    }
+
+    #[must_use]
     pub fn of_lon_lat(place: LonLat) -> WorldPoint {
         let turned = place.degrees_along(GridAxis::Down).to_radians();
         WorldPoint {
@@ -78,6 +83,44 @@ impl WorldPoint {
             across: self.across * scale,
             down: self.down * scale,
         }
+    }
+
+    #[must_use]
+    pub(crate) fn cross(self, other: WorldPoint) -> f64 {
+        self.across * other.down - self.down * other.across
+    }
+
+    #[must_use]
+    pub(crate) fn squared_length(self) -> f64 {
+        self.across * self.across + self.down * self.down
+    }
+
+    #[must_use]
+    pub(crate) fn share_along(self, start: WorldPoint, finish: WorldPoint) -> f64 {
+        let along = finish - start;
+        let length = along.squared_length();
+        let offset = self - start;
+        if length > 0.0 {
+            ((offset.across * along.across + offset.down * along.down) / length).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    }
+
+    #[must_use]
+    pub(crate) fn enclosed_by(self, ring: &[WorldPoint]) -> bool {
+        ring.iter()
+            .zip(ring.iter().skip(1))
+            .filter(|(start, finish)| {
+                (start.down > self.down) != (finish.down > self.down)
+                    && self.across
+                        < start.across
+                            + (self.down - start.down) / (finish.down - start.down)
+                                * (finish.across - start.across)
+            })
+            .count()
+            % 2
+            == 1
     }
 
     #[expect(
